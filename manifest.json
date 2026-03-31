@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Walmart Bot",
+  "version": "2.2",
+  "description": "Auto add to cart ONLY when enabled",
+  "permissions": ["storage", "tabs", "scripting", "alarms"],
+  "host_permissions": ["https://www.walmart.com/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  }
+}
