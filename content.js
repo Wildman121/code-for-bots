@@ -13,7 +13,14 @@ function findAddToCartButton() {
   return null;
 }
 
+const _addedToCart = {};
+
 function tryAddToCart(maxPrice) {
+  const currentUrl = window.location.href;
+
+  // Skip if already added to cart recently for this page
+  if (_addedToCart[currentUrl]) return;
+
   const price = getPrice();
   if (!price) {
     console.log("Price not found yet");
@@ -35,6 +42,10 @@ function tryAddToCart(maxPrice) {
 
   console.log("CLICKING ADD TO CART");
   btn.click();
+
+  // Prevent duplicate clicks for 10 seconds
+  _addedToCart[currentUrl] = true;
+  setTimeout(() => { delete _addedToCart[currentUrl]; }, 10000);
 
   chrome.runtime.sendMessage({
     action: "notify",

@@ -11,10 +11,13 @@ function createAlarm() {
   });
 }
 
-// Toggle listener
+// Message listener
 chrome.runtime.onMessage.addListener((msg) => {
   if (msg.type === "TOGGLE_BOT") {
     chrome.storage.local.set({ enabled: msg.enabled });
+  }
+  if (msg.action === "notify") {
+    console.log("[Walmart Bot]", msg.message);
   }
 });
 
@@ -49,6 +52,10 @@ function botLogic(products) {
   products.forEach((p) => {
     if (!url.includes(p.url)) return;
 
+    // Skip if already added to cart recently
+    const addedKey = "__walmartBotAdded_" + p.url;
+    if (window[addedKey]) return;
+
     const priceEl = document.querySelector('[data-automation-id="product-price"]');
     if (!priceEl) return;
 
@@ -60,5 +67,9 @@ function botLogic(products) {
 
     console.log("ADDING TO CART");
     btn.click();
+
+    // Mark as added to prevent duplicate clicks
+    window[addedKey] = true;
+    setTimeout(() => { window[addedKey] = false; }, 10000);
   });
 }
